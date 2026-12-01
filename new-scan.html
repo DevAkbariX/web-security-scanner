@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Security Scan</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #080d18;
+            color: #e5e7eb;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 550px;
+            padding: 35px;
+            background: #111827;
+            border: 1px solid #263449;
+            border-radius: 14px;
+        }
+
+        h1 {
+            color: #38bdf8;
+            margin-top: 0;
+        }
+
+        p {
+            color: #94a3b8;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin: 18px 0;
+            border: 1px solid #334155;
+            border-radius: 7px;
+            background: #0f172a;
+            color: white;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            background: #0284c7;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0369a1;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #status {
+            margin-top: 20px;
+            color: #38bdf8;
+            overflow-wrap: anywhere;
+        }
+
+        .back {
+            display: block;
+            margin-top: 25px;
+            color: #94a3b8;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Security Scanner</h1>
+        <p>Enter a website URL to analyze its security headers.</p>
+
+        <form id="scanForm">
+            <input
+                type="url"
+                id="targetUrl"
+                placeholder="https://example.com"
+                required
+            >
+
+            <button type="submit" id="scanButton">
+                Start Scan
+            </button>
+        </form>
+
+        <div id="status"></div>
+
+        <a class="back" href="/">← Back to Dashboard</a>
+    </div>
+
+    <script>
+        const form = document.getElementById("scanForm");
+        const button = document.getElementById("scanButton");
+        const status = document.getElementById("status");
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const target = document.getElementById("targetUrl").value.trim();
+
+            button.disabled = true;
+            status.textContent = "Scanning... Please wait.";
+
+            try {
+                const response = await fetch("/api/scan", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ target })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || "Scan failed.");
+                }
+
+                status.textContent = "Scan completed! Redirecting...";
+
+                window.location.href = "/";
+            } catch (error) {
+                status.textContent = "Error: " + error.message;
+                button.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
